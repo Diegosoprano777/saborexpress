@@ -1,0 +1,7 @@
+Django>=5.2
+djangorestframework>=3.15
+drf-spectacular>=0.28
+gunicorn>=23.0
+whitenoise>=6.7
+PyMySQL>=1.1
+cryptography>=43.0

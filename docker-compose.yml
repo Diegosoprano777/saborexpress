@@ -1,0 +1,63 @@
+services:
+  # 1. Base de Datos Relacional MySQL 8.4
+  db:
+    image: mysql:8.4
+    container_name: mysql_saborexpress_db
+    restart: always
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+    ports:
+      # 3309 externo -> 3306 interno (evita choque con XAMPP)
+      - "3309:3306"
+    volumes:
+      - datos_mysql_saborexpress:/var/lib/mysql
+    networks:
+      - red_saborexpress
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_ROOT_PASSWORD}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # 2. Backend Web Django REST Framework + Gunicorn
+  web:
+    build: .
+    image: saborexpress-adso:v1-compose
+    container_name: web_saborexpress_django
+    restart: always
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - .env
+    ports:
+      - "8000:8000"
+    networks:
+      - red_saborexpress
+
+  # 3. Gestor Visual phpMyAdmin
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: phpmyadmin_saborexpress
+    restart: always
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PMA_HOST: db
+      PMA_PORT: 3306
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+    ports:
+      - "8081:80"
+    networks:
+      - red_saborexpress
+
+volumes:
+  datos_mysql_saborexpress:
+
+networks:
+  red_saborexpress:
+    driver: bridge
