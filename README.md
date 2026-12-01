@@ -148,3 +148,12 @@ Invoke-RestMethod "$($api)3/" -Method Delete               # DELETE
 - **`exec /app/entrypoint.sh: no such file or directory`:** el archivo quedó con saltos de línea CRLF de Windows. El `sed` del Dockerfile lo corrige; reconstruye con `docker compose up --build -d`.
 - **El servicio web se reinicia en bucle:** revisa `docker compose logs web`. Casi siempre es una credencial del `.env` mal escrita.
 - **Cambiaste credenciales del `.env` después del primer arranque:** MySQL solo las toma la primera vez. Ejecuta `docker compose down -v` (esto borra los datos) y vuelve a levantar.
+
+---
+
+## 6. Integración Continua (Laboratorio #9 - Jenkins)
+- **Servidor CI:** Jenkins LTS en Docker (`servidor_jenkins`, volumen persistente `jenkins_home_gaes`, puerto `8080`).
+- **Tarea Freestyle:** `CI_SaborExpress_ADSO` conectada a `main` mediante Token PAT (`credenciales-github-gaes`).
+- **Trigger automático:** `Poll SCM` cada 2 minutos (`*/2 * * * *`).
+- **Auditoría CI:** Valida `Dockerfile`, `docker-compose.yml`, `requirements.txt`, `manage.py`, `entrypoint.sh` y el modelo `OrdenPedido`.
+
