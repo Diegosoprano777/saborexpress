@@ -56,18 +56,26 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'saborexpress_core.wsgi.application'
 
-# Base de datos MySQL 8.4 contenedorizada
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.mysql',
-        'NAME': os.environ.get('MYSQL_DATABASE', 'db_saborexpress'),
-        'USER': os.environ.get('MYSQL_USER', 'saborexpress_admin'),
-        'PASSWORD': os.environ.get('MYSQL_PASSWORD', 'SaborPass2026*'),
-        # ¡CLAVE! El HOST es el nombre del servicio en docker-compose.yml ('db'), NO 'localhost'
-        'HOST': os.environ.get('MYSQL_HOST', 'db'),
-        'PORT': os.environ.get('MYSQL_PORT', '3306'),
+# Base de datos: SQLite temporal solo en CI (Jenkins) o MySQL 8.4 en Docker Compose
+if os.environ.get('USE_SQLITE_CI') == '1':
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': BASE_DIR / 'db_ci.sqlite3',
+        }
     }
-}
+else:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.mysql',
+            'NAME': os.environ.get('MYSQL_DATABASE', 'db_saborexpress'),
+            'USER': os.environ.get('MYSQL_USER', 'saborexpress_admin'),
+            'PASSWORD': os.environ.get('MYSQL_PASSWORD', 'SaborPass2026*'),
+            # ¡CLAVE! El HOST es el nombre del servicio en docker-compose.yml ('db'), NO 'localhost'
+            'HOST': os.environ.get('MYSQL_HOST', 'db'),
+            'PORT': os.environ.get('MYSQL_PORT', '3306'),
+        }
+    }
 
 AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator'},
