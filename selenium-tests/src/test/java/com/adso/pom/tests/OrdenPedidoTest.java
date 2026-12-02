@@ -86,7 +86,7 @@ public class OrdenPedidoTest {
         // 5. ASERCIÓN JUNIT 5 (Quality Gate): validar que la orden fue creada
         // correctamente
         assertTrue(
-                mensajeObtenido.contains("ORD-INEXISTENTE-999"),
+                mensajeObtenido.contains("ORD-CI-001"),
                 "LA PRUEBA FALLÓ: El mensaje de confirmación de SaborExpress_ADSO no fue el esperado.");
 
         System.out.println("PRUEBA PASÓ: OrdenPedido creada y verificada correctamente.");
